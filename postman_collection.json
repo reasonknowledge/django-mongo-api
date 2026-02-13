@@ -1,0 +1,514 @@
+{
+  "info": {
+    "name": "Django MongoDB JWT API",
+    "description": "Collection Postman pour tester l'API Django + MongoDB + JWT avec double authentification",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth JWT",
+      "item": [
+        {
+          "name": "Login (Admin ou Student)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/login/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "login", ""]
+            },
+            "description": "Authentification double (recherche d'abord Student, puis Admin). Retourne user_type et tokens."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/token/refresh/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "token", "refresh", ""]
+            },
+            "description": "Rafraîchit le access token avec le refresh token"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/profile/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "profile", ""]
+            },
+            "description": "Récupère le profil de l'utilisateur connecté (avec user_type)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admins",
+      "item": [
+        {
+          "name": "List Admins",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/admins/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "admins", ""]
+            },
+            "description": "Liste tous les admins (JWT + Admin requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Admin (Premier)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newadmin@test.com\",\n  \"password\": \"password123\",\n  \"nom\": \"New Admin\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/admins/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "admins", ""]
+            },
+            "description": "Crée le premier admin sans auth (si aucun admin n'existe)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Admin (Admin requis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"anotheradmin@test.com\",\n  \"password\": \"password123\",\n  \"nom\": \"Another Admin\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/admins/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "admins", ""]
+            },
+            "description": "Crée un nouvel admin (JWT + Admin requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Admin by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/admins/{{admin_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "admins", "{{admin_id}}", ""]
+            },
+            "description": "Récupère un admin par son ObjectId"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Admin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Admin Updated\",\n  \"role\": \"superadmin\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/admins/{{admin_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "admins", "{{admin_id}}", ""]
+            },
+            "description": "Met à jour un admin (JWT + Admin requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Admin",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/admins/{{admin_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "admins", "{{admin_id}}", ""]
+            },
+            "description": "Supprime un admin (JWT + Admin requis)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "List Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/students/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", ""]
+            },
+            "description": "Liste tous les étudiants (JWT requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Student (Admin requis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@test.com\",\n  \"password\": \"password123\",\n  \"nom\": \"Dupont\",\n  \"prenom\": \"Marie\",\n  \"filiere\": \"Informatique\",\n  \"annee\": \"2024-09-01\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/students/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", ""]
+            },
+            "description": "Crée un nouvel étudiant (JWT + Admin requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/students/{{student_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", "{{student_id}}", ""]
+            },
+            "description": "Récupère un étudiant par son ObjectId (JWT requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student (Admin requis)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Dupont Updated\",\n  \"prenom\": \"Marie\",\n  \"email\": \"student@test.com\",\n  \"filiere\": \"Mathématiques\",\n  \"annee\": \"2024-09-01\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/students/{{student_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", "{{student_id}}", ""]
+            },
+            "description": "Met à jour un étudiant (JWT + Admin requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Partial Update Student (Admin requis)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filiere\": \"Physique\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/students/{{student_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", "{{student_id}}", ""]
+            },
+            "description": "Mise à jour partielle d'un étudiant (JWT + Admin requis)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Student (Admin requis)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/students/{{student_id}}/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", "{{student_id}}", ""]
+            },
+            "description": "Supprime un étudiant (JWT + Admin requis)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Tests",
+      "item": [
+        {
+          "name": "Access without JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/students/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", ""]
+            },
+            "description": "Doit retourner 401 - Authentication credentials were not provided"
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token_here"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/students/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", ""]
+            },
+            "description": "Doit retourner 401 - Token invalide"
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.com\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/login/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "login", ""]
+            },
+            "description": "Doit retourner 401 - Identifiants invalides"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Student without Admin Rights",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newstudent@test.com\",\n  \"password\": \"password123\",\n  \"nom\": \"New\",\n  \"prenom\": \"Student\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/students/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "students", ""]
+            },
+            "description": "Doit retourner 403 - Permission refusée (Student ne peut pas créer)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "access_token",
+      "value": "",
+      "description": "JWT Access Token (copier depuis login admin)"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "description": "JWT Refresh Token (copier depuis login)"
+    },
+    {
+      "key": "student_access_token",
+      "value": "",
+      "description": "JWT Access Token d'un étudiant (pour tester permissions)"
+    },
+    {
+      "key": "admin_id",
+      "value": "",
+      "description": "ObjectId de l'admin (format: 60d5eca2b3e4f5c7d8a9b0c1)"
+    },
+    {
+      "key": "student_id",
+      "value": "",
+      "description": "ObjectId de l'étudiant (format: 60d5eca2b3e4f5c7d8a9b0c2)"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+# Model par defaut defaut pour l admin de Django .
